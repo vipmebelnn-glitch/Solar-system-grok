@@ -46,6 +46,7 @@ async function httpsOptions(): Promise<NonNullable<ServerOptions['https']>> {
 }
 
 export default defineConfig(async () => ({
+  base: '/Solar-system-grok/',
   server: { host: true, port: 5174, strictPort: true, https: await httpsOptions() },
   preview: { host: true, port: 4173 },
   plugins: [
@@ -58,8 +59,8 @@ export default defineConfig(async () => ({
         description: 'Трёхмерная модель Солнечной системы с эфемеридами и тихим эмбиентом.',
         lang: 'ru',
         dir: 'ltr',
-        start_url: '/',
-        scope: '/',
+        start_url: '/Solar-system-grok/',
+        scope: '/Solar-system-grok/',
         display: 'standalone',
         orientation: 'any',
         background_color: '#070910',
