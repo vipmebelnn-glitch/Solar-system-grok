@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070910" />
+    <meta name="description" content="Трёхмерная модель Солнечной системы: орбиты, эфемериды и тихий эмбиент." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <title>Солнечная система</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="view"></div>
+      <div class="vignette" aria-hidden="true"></div>
+      <header class="top">
+        <div class="brand">
+          <p class="eyebrow">Млечный Путь</p>
+          <h1>Солнечная система</h1>
+          <p id="date-readout" class="date-readout"></p>
+        </div>
+        <div class="top-actions">
+          <button id="btn-install" type="button" hidden>На экран</button>
+          <button id="btn-vr" type="button" hidden>ВР</button>
+          <button id="btn-sound" type="button" aria-pressed="false">Звук</button>
+          <button id="btn-tour-quick" type="button" aria-pressed="false">Экскурсия</button>
+          <button id="btn-tour-skip" type="button" hidden>Дальше</button>
+          <button id="btn-panel" type="button" aria-expanded="true" aria-controls="panel">Панель</button>
+        </div>
+      </header>
+      <p id="tour-caption" class="caption" hidden></p>
+      <aside id="panel" class="panel">
+        <section class="group">
+          <h3>Движение</h3>
+          <div class="row">
+            <button id="btn-pause" type="button" aria-pressed="false">Пауза</button>
+            <button id="btn-day" type="button">Сутки</button>
+            <button id="btn-month" type="button">Месяц</button>
+            <button id="btn-year" type="button">Год</button>
+          </div>
+          <label class="slider" for="speed">
+            <span>Скорость</span>
+            <span id="speed-readout">0,05 сут/с</span>
+          </label>
+          <input id="speed" type="range" min="0" max="1000" step="1" value="50" />
+        </section>
+        <section class="group">
+          <h3>Дата</h3>
+          <label class="field" for="date-input">Момент симуляции</label>
+          <input id="date-input" type="datetime-local" />
+          <button id="btn-now" type="button">Сейчас</button>
+        </section>
+        <section class="group">
+          <h3>Вид</h3>
+          <div class="row">
+            <button id="toggle-orbits" type="button" aria-pressed="true">Орбиты</button>
+            <button id="toggle-labels" type="button" aria-pressed="true">Подписи</button>
+            <button id="btn-free" type="button">Свободная камера</button>
+          </div>
+        </section>
+        <section class="group">
+          <h3>Экскурсия</h3>
+          <div class="row">
+            <button id="btn-tour" type="button">Авто-экскурсия</button>
+            <button id="btn-tour-next" type="button" disabled>Дальше</button>
+            <button id="btn-tour-stop" type="button" disabled>Стоп</button>
+          </div>
+          <p id="vr-note" class="note">Для шлема откройте страницу по https и нажмите «ВР». Стик влево и вправо переносит к планете. Кнопка A или табличка «Экскурсия» запускает облёт, кнопка B или «Общий вид» возвращает к системе. Описание открывается справа от планеты.</p>
+        </section>
+        <section class="group">
+          <h3>Эмбиент</h3>
+          <div class="row">
+            <button id="preset-eternity" type="button" aria-pressed="true">Вечность</button>
+            <button id="preset-ice" type="button" aria-pressed="false">Лёд</button>
+            <button id="preset-sun" type="button" aria-pressed="false">Светило</button>
+          </div>
+          <label class="slider" for="volume"><span>Громкость</span></label>
+          <input id="volume" type="range" min="0" max="100" step="1" value="62" />
+          <div class="row">
+            <label class="file">
+              Свой трек
+              <input id="audio-file" type="file" accept="audio/*" />
+            </label>
+            <button id="btn-clear-audio" type="button" hidden>Вернуть эмбиент</button>
+          </div>
+          <p id="audio-status" class="note">Звук включится после нажатия. Вечность, Лёд и Светило — записи Kevin MacLeod.</p>
+          <p id="ios-hint" class="note" hidden>На iPhone: «Поделиться», затем «На экран Домой».</p>
+        </section>
+        <p class="note scale-note">Углы и даты соответствуют эфемеридам. Расстояния и размеры на экране сжаты, чтобы рядом поместились Меркурий и Нептун.</p>
+        <p id="credits" class="credits"></p>
+      </aside>
+      <aside id="sheet" class="sheet" hidden aria-labelledby="info-title">
+        <button id="sheet-handle" class="sheet-handle" type="button" aria-expanded="false" aria-controls="sheet-body">
+          <span class="grab" aria-hidden="true"></span>
+          <span id="info-kicker" class="kicker">Наблюдение</span>
+          <span id="info-title" class="sheet-title">Выберите тело</span>
+        </button>
+        <div id="sheet-body" class="sheet-body">
+          <section class="block">
+            <h3>Числа</h3>
+            <dl class="stats">
+              <div id="row-radius"><dt>Радиус</dt><dd id="info-radius"></dd></div>
+              <div id="row-diameter"><dt>Диаметр</dt><dd id="info-diameter"></dd></div>
+              <div id="row-period"><dt>Оборот вокруг Солнца</dt><dd id="info-period"></dd></div>
+              <div id="row-spin"><dt>Звёздные сутки</dt><dd id="info-spin"></dd></div>
+              <div id="row-orbit"><dt>Средняя орбита</dt><dd id="info-orbit"></dd></div>
+              <div id="row-distance"><dt>От Солнца</dt><dd id="info-distance"></dd></div>
+              <div id="row-parent"><dt>От планеты</dt><dd id="info-parent"></dd></div>
+            </dl>
+          </section>
+          <div id="info-sections"></div>
+        </div>
+      </aside>
+      <div id="strip" class="strip" role="listbox" aria-label="Тела Солнечной системы"></div>
+      <div id="loader">
+        <div class="loader-card">
+          <p class="eyebrow">Млечный Путь</p>
+          <h2>Солнечная система</h2>
+          <div class="bar"><span id="loader-bar"></span></div>
+          <p id="loader-label">Собираем орбиты</p>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
